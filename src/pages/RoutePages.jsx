@@ -18,4 +18,4 @@ export function DocumentDetails() {
 }
 function Missing({ text, to }) { return <Section title={text}><Link to={to}>Повернутися до списку</Link></Section> }
 export function NotFound() { return <Missing text="404 — Сторінку не знайдено" to="/"/> }
-export function AboutPage() { return <Section title="Про систему"><p>NetDoc — навчальний реєстр документообігу інтернет-провайдера. Заявки можна створювати, редагувати й видаляти. Після перезавантаження відновлюються початкові записи.</p></Section> }
+export function AboutPage() { return <Section title="Про систему"><p>NetDoc — навчальний реєстр документообігу інтернет-провайдера. Заявки можна створювати, редагувати й видаляти. У локальному режимі заявки зберігаються після перезавантаження в localStorage.</p></Section> }

@@ -26,3 +26,6 @@
 
 ## Л 3.1
 Головна сутність CRUD — заявка: documentId (наявний документ), subscriber (3–10 цифр), description (10–300 символів після trim; для термінової від 20), urgent (boolean), id (стабільний, UUID для нового запису). `/requests/:id` — збережені деталі. `/requests?q=...&priority=urgent&sort=subscriber` — комбіновані фільтри. Колекція живе в пам'яті до перезавантаження; персистентність — Л 3.2.
+
+## Л 3.2
+Заявки зберігаються через асинхронний mock у localStorage за ключем netdoc.requests.v1. Порожня збережена колекція не замінюється початковими даними. Повтор читання, помилки й блокування запису; API режим опційний через VITE_REQUEST_SOURCE=api та VITE_API_URL. REST контракт: GET/POST /requests, GET/PUT/DELETE /requests/:id, JSON із полями моделі, DELETE допускає 204. Для іншого origin потрібен CORS. API не перевірено на зовнішньому сервері.
