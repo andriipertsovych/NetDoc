@@ -1,3 +1,3 @@
-export default function AppButton({ children, type = 'button', disabled = false }) {
-  return <button className="button" type={type} disabled={disabled}>{children}</button>
+export default function AppButton({ children, type = 'button', disabled = false, onClick, variant = 'primary', ...props }) {
+  return <button className={`button ${variant}`} type={type} disabled={disabled} onClick={onClick} {...props}>{children}</button>
 }
