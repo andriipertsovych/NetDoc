@@ -24,3 +24,7 @@ docker compose down
 
 ## Л 2.1
 Пошук за назвою, номером, типом або абонентом; фільтр статусу; деталі окремої картки; вибір документа та керована чернетка з підсумком. Стан існує лише протягом сеансу сторінки. Нових залежностей немає. Запуск `npm run dev`, збірка `npm run build`.
+
+## Л 2.2
+Установити React Router: `npm install react-router-dom@7`.
+Перевірити `/documents?q=монтаж`, `/documents/D-002`, `/requests/new?documentId=D-002`, `/requests/R-001/edit`, `/unknown`. Чернетки тимчасові. Версію пакета перевірити командою `npm ls react-router-dom`.
