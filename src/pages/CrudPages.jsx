@@ -1,3 +1,4 @@
+import { filterRequests } from '../model/filterRequests.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useRequests } from '../context/RequestsContext.jsx'
@@ -26,9 +27,7 @@ export function RequestsPage() {
   const [params,setParams] = useSearchParams()
   const q = params.get('q') || '', priority = params.get('priority') || '', sort = params.get('sort') || 'new'
   function set(key,value) {const next = new URLSearchParams(params); value ? next.set(key,value) : next.delete(key); setParams(next,{replace:key === 'q'})}
-  const filtered = items.filter(r => `${r.id} ${r.subscriber} ${r.description} ${r.documentId}`.toLowerCase().includes(q.trim().toLowerCase()) && (!priority || r.urgent === (priority === 'urgent')))
-  if(sort === 'subscriber') filtered.sort((a,b) => a.subscriber.localeCompare(b.subscriber, 'uk', {numeric:true}))
-  else if(sort === 'old') {} else filtered.reverse()
+  const filtered = filterRequests(items, {q, priority, sort})
   return <Section title="Реєстр заявок"><div className="filters"><div className="field"><label htmlFor="rq">Пошук</label><input id="rq" value={q} onChange={e=>set('q',e.target.value)}/></div><div className="field"><label htmlFor="priority">Пріоритет</label><select id="priority" value={priority} onChange={e=>set('priority',e.target.value)}><option value="">Усі</option><option value="urgent">Термінові</option><option value="normal">Звичайні</option></select></div><div className="field"><label htmlFor="sort">Сортування</label><select id="sort" value={sort} onChange={e=>set('sort',e.target.value)}><option value="new">Нові спочатку</option><option value="old">Старі спочатку</option><option value="subscriber">За абонентом</option></select></div><AppButton variant="secondary" onClick={()=>setParams({})}>Скинути</AppButton></div><p>Знайдено: {filtered.length} із {items.length}</p>{!items.length ? <EmptyState>Заявок ще немає. <Link to="/requests/new">Створити заявку</Link></EmptyState> : !filtered.length ? <EmptyState>Немає збігів. Змініть фільтри.</EmptyState> : <div className="cards">{filtered.map(r=><article className="card" key={r.id}><h3 className="record-id">{r.id}</h3><p>Документ: {r.documentId}</p><p>Абонент: {r.subscriber}</p><p>{r.description}</p><p>{r.urgent?'Термінова':'Звичайна'}</p><div className="actions"><Link className="button secondary" to={`/requests/${r.id}`}>Переглянути</Link><Link className="button secondary" to={`/requests/${r.id}/edit`}>Редагувати</Link><DeleteButton id={r.id}/></div></article>)}</div>}</Section>
 }
 function Editor({initial=blank,id}) {
