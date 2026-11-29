@@ -37,3 +37,6 @@ UI → RequestsProvider → requestService → mock/localStorage або API/fetc
 
 ## Л 4.1
 ApplicationRoutes відокремлено від BrowserRouter для інтеграційних тестів з MemoryRouter та підміною сервісу. filterRequests — чиста функція пошуку, пріоритету та порядку; не змінює масив колекції. Тести перевіряють правила, CRUD, HTTP-відмови, маршрути, форму, очікування, повтор читання. Продуктивність: вимірювання в браузері ще необхідне; необґрунтованої мемоізації немає.
+
+## NetDoc 2.0
+RegistryProvider → SelectionProvider → RequestsProvider → Routes → AppLayout/Outlet. RegistryProvider забезпечує локальні колекції документів та абонентів і CRUD; RequestsProvider перевіряє заявку за поточними документами та користується попереднім асинхронним сервісом. RegistryPages містить таблиці й спільні редактори. Model/registry.js: правила, залежності між записами, CSV. Головна панель обчислює статистику з колекцій без окремого дублювання стану. Theme state існує в AppLayout, синхронізується з DOM та LocalStorage. Актуальний опис: [improvement.md](improvement.md).

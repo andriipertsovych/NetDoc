@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { validateRequest } from '../model/requestRules.js'
 import { requestService, sourceMode } from '../services/requestService.js'
+import { useRegistry } from './RegistryContext.jsx'
 const RequestsContext = createContext(null)
 export function RequestsProvider({ children, service=requestService }) {
+  const {documents}=useRegistry()
   const [items,setItems]=useState([])
   const [status,setStatus]=useState('loading')
   const [error,setError]=useState('')
@@ -18,7 +20,7 @@ export function RequestsProvider({ children, service=requestService }) {
   },[service])
   useEffect(()=>{reload();return()=>{revision.current++}},[reload])
   async function save(draft,id) {
-    const result=validateRequest(draft)
+    const result=validateRequest(draft,documents)
     if(!result.ok) return result
     if(lock.current||status!=='ready') return {ok:false,message:'Дочекайтеся завершення операції.'}
     lock.current=true;setBusy(true);revision.current++;setNotice('')

@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { documents } from '../data/documents.js'
+import { useRegistry } from './RegistryContext.jsx'
 const SelectionContext = createContext(null)
 export function SelectionProvider({ children }) {
+  const {documents}=useRegistry()
   const [selectedId, setSelectedId] = useState('')
   const selected = documents.find(item => item.id === selectedId)
   useEffect(() => {

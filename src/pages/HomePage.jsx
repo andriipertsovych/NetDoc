@@ -1,17 +1,11 @@
-import DocumentList from '../components/DocumentList.jsx'
-import Section from '../components/ui/Section.jsx'
-import AppButton from '../components/ui/AppButton.jsx'
-import FormField from '../components/ui/FormField.jsx'
-import { Link, useNavigate } from 'react-router-dom'
-import { documents } from '../data/documents.js'
-import { useDocumentFilters } from '../hooks/useDocumentFilters.js'
-import { useSelection } from '../context/SelectionContext.jsx'
-export function Catalog() {
-  const navigate = useNavigate()
-  const { query, setQuery, status, setStatus, filtered, reset } = useDocumentFilters(documents)
-  const { selectedId, select } = useSelection()
-  return <Section id="documents" title="Реєстр документів"><div className="filters"><FormField id="search" label="Пошук"><input id="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Назва або номер документа"/></FormField><FormField id="status" label="Статус"><select id="status" value={status} onChange={e => setStatus(e.target.value)}><option value="">Усі статуси</option>{['Підписано','На розгляді','Чернетка'].map(s => <option key={s}>{s}</option>)}</select></FormField><AppButton variant="secondary" onClick={reset}>Скинути фільтри</AppButton></div><p>Знайдено: {filtered.length}</p><DocumentList items={filtered} selectedId={selectedId} onSelect={id => { select(id); navigate(`/requests/new?documentId=${encodeURIComponent(id)}`) }}/></Section>
-}
-export default function HomePage() {
-  return <><Section id="overview"><p className="eyebrow">Внутрішній документообіг</p><h1>Документи інтернет-провайдера</h1><p>Єдиний реєстр договорів, заявок та актів.</p><div className="stats"><div><b>{documents.length}</b> Документів</div><div><b>{documents.filter(d => d.status === 'Підписано').length}</b> Підписано</div><div><b>{documents.filter(d => d.status === 'На розгляді').length}</b> На розгляді</div></div></Section><div className="actions"><Link className="button" to="/documents">Перейти до документів</Link><Link className="button secondary" to="/requests">Переглянути заявки</Link></div><Section id="about" title="Про систему"><p>Інтерактивний реєстр. Заявки зберігаються через асинхронний сервіс; у локальному режимі дані доступні після оновлення.</p></Section></>
+import { Link } from 'react-router-dom'
+import { useRegistry } from '../context/RegistryContext.jsx'
+import { useRequests } from '../context/RequestsContext.jsx'
+import { STATUSES } from '../model/registry.js'
+import StatusBadge from '../components/StatusBadge.jsx'
+export default function HomePage(){
+  const {documents,subscribers}=useRegistry();const {items,status}=useRequests()
+  const counts=STATUSES.map((label,i)=>({label,n:documents.filter(d=>d.status===label).length,color:['#94a3b8','#d97706','#059669'][i]}))
+  const total=documents.length, signed=counts[2].n, urgent=items.filter(r=>r.urgent).length
+  return <><div className="page-heading"><div><p className="eyebrow">ОГЛЯД РОБОЧОГО ПРОСТОРУ</p><h1>Панель документообігу</h1><p className="muted">Договори, заявки та абоненти в єдиній системі.</p></div><Link className="button" to="/documents/new">+ Новий документ</Link></div><div className="dashboard-stats">{[['Документи',total,'file','/documents'],['Підписано',signed,'check','/documents?status=Підписано'],['Заявки',status==='ready'?items.length:'—','list','/requests'],['Абоненти',subscribers.length,'users','/subscribers']].map(([label,n,kind,path])=><Link className="metric" to={path} key={label}><span className={'metric-icon '+kind}>{({file:'▤',check:'✓',list:'≡',users:'♙'})[kind]}</span><span className="muted">{label}</span><b>{n}</b><span className="metric-link">Переглянути →</span></Link>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-heading"><h2>Статуси документів</h2><span className="muted">{total} записів</span></div>{counts.map(({label,n,color})=><div className="chart-row" key={label}><div><span>{label}</span><b>{n}</b></div><div className="bar-track"><span style={{width:`${total?100*n/total:0}%`,background:color}}/></div></div>)}</section><section className="panel"><div className="panel-heading"><h2>Пріоритет заявок</h2><Link to="/requests">Усі заявки →</Link></div>{status==='ready'?<><div className="donut" style={{background:items.length?`conic-gradient(#e58b35 0 ${urgent/items.length*100}%,#3b82f6 0 100%)`:'var(--line)'}}><div><b>{items.length}</b><small>заявок</small></div></div><div className="legend"><span><i style={{background:'#e58b35'}}/>Термінові: {urgent}</span><span><i style={{background:'#3b82f6'}}/>Звичайні: {items.length-urgent}</span></div></>:<p className="muted">{status==='loading'?'Завантаження…':'Дані заявок недоступні.'}</p>}</section></div><section className="panel"><div className="panel-heading"><h2>Останні документи</h2><Link to="/documents">Усі документи →</Link></div>{total?<div className="table-wrap"><table><thead><tr><th>Документ</th><th>Тип</th><th>Дата</th><th>Статус</th></tr></thead><tbody>{[...documents].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(d=><tr key={d.id}><td><Link className="record-link" to={`/documents/${d.id}`}>{d.title}</Link><small className="table-meta">{d.id}</small></td><td>{d.type}</td><td>{d.date}</td><td><StatusBadge status={d.status}/></td></tr>)}</tbody></table></div>:<p>Документів ще немає.</p>}</section></>
 }
